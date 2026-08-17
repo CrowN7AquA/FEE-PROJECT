@@ -226,3 +226,94 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
     border: 0;
     background: transparent;
     padding: 0 0 10px;
+    color: #aaa;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 800;
+    position: relative;
+}
+.tabs button.active { color: #111; }
+.tabs button.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #e32639;
+}
+
+.input-group { margin-top: 15px; position: relative; }
+.input-group input {
+    width: 100%;
+    height: 50px;
+    border: 1px solid #ddd;
+    background: #ecebea;
+    outline: none;
+    padding: 22px 14px 6px;
+    font-size: 13px;
+    color: #111;
+    border-radius: 6px;
+}
+.input-group input:focus {
+    border-color: #e32639;
+    box-shadow: 0 0 0 4px rgba(227,38,57,.07);
+}
+.input-group label {
+    position: absolute;
+    left: 14px;
+    top: 15px;
+    color: #817c77;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: .2s;
+    pointer-events: none;
+}
+.input-group input:focus ~ label,
+.input-group input:not(:placeholder-shown) ~ label {
+    top: 6px;
+    font-size: 7px;
+    color: #e32639;
+}
+
+.show-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-size: 8px;
+    font-weight: 900;
+}
+.options {
+    margin-top: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.options label {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    color: #777;
+    font-size: 8px;
+    text-transform: uppercase;
+}
+.options input { accent-color: #e32639; }
+
+.providers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+}
+.providers button {
+    height: 40px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
