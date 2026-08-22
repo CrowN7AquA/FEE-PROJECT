@@ -317,3 +317,102 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
     font-size: 11px;
     font-weight: 800;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.google { background: white; color: #111; }
+.apple { background: #111; color: white; }
+
+/* ---------- Submit Button ---------- */
+.submit-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 22px 0 14px;
+    width: 100%;
+    min-height: 60px;
+}
+
+.submit {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    min-height: 60px;
+    max-width: 60px;
+    max-height: 60px;
+    flex: 0 0 60px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: #fff;
+    font-size: 24px;
+    color: #777;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: background .25s ease, border-color .25s ease, color .25s ease;
+}
+
+.submit:hover:not(.loading) {
+    background: #e32639;
+    color: white;
+    border-color: #e32639;
+}
+
+.submit.loading {
+    position: relative;
+    border-color: transparent;
+    background: transparent;
+    color: transparent;
+    pointer-events: none;
+    cursor: default;
+    box-shadow: none;
+}
+
+.submit.loading::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    width: 24px;
+    height: 24px;
+    border: 2.5px solid rgba(229, 9, 20, 0.18);
+    border-top-color: #e32639;
+    border-radius: 50%;
+    animation: spin .75s linear infinite;
+    box-sizing: border-box;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Can't sign in / Forgot password ---------- */
+.bottom-auth {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.cant-signin-link {
+    border: 0;
+    background: none;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #e32639;
+    text-transform: uppercase;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+}
