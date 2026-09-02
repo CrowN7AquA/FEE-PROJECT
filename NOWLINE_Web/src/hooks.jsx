@@ -7,3 +7,8 @@ export function AppProvider({ children }) { const [user, setUser] = useState(nul
     setReady(true); }); return () => { active = false; }; }, []); const reloadSaved = useCallback(async () => { const d = await api('/saved'); setSaved(d); }, []); useEffect(() => { let active = true; if (user)
     api('/saved').then(d => { if (active)
         setSaved(d); }).catch(e => notify(e.message));
+else
+    setSaved({ bookmarks: [], favorites: [] }); return () => { active = false; }; }, [user, notify]); const signIn = useCallback(async (mode, body) => { const d = await api('/auth/' + mode, { method: 'POST', body }); setUser(d.user); setAuthError(''); return d.user; }, []); const logout = useCallback(async () => { await api('/auth/logout', { method: 'POST', body: {} }); setUser(null); setSaved({ bookmarks: [], favorites: [] }); }, []); const toggle = useCallback(async (kind, id, isSaved) => { await api(`/saved/${kind}/${id}`, { method: 'PUT', body: { saved: !isSaved } }); await reloadSaved(); notify(isSaved ? 'Removed from ' + kind : 'Added to ' + kind); }, [reloadSaved, notify]); const log = useCallback(async (action, articleId = null, value = '') => { if (!user)
+    return; try {
+    await api('/coverage/actions', { method: 'POST', body: { action, articleId, value } });
+}

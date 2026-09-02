@@ -4,3 +4,7 @@ import { useApp } from './hooks';
 export const categories = [['latest', 'Latest'], ['world', 'World'], ['conflict', 'Conflict'], ['disaster', 'Disasters'], ['climate', 'Climate'], ['science', 'Science'], ['economy', 'Economy'], ['india','India'], ['sports','Sports'], ['health','Health'], ['technology','Technology']];
 export const money = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(n) / 100);
 export const date = s => { if(!s)return 'Date unavailable'; const d = new Date(s); return Number.isNaN(d.getTime()) ? 'Date unavailable' : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); };
+export function Protected() { const { user, ready } = useApp(); const loc = useLocation(); return !ready ? <div className="wrap section">Checking session…</div> : user ? <Outlet /> : <Navigate to="/login" state={{ from: loc.pathname + loc.search }} replace/>; }
+export function Loading({ text = 'Fetching latest available stories…' }) { return <div className="status"><span className="spinner"/>{text}</div>; }
+export function ErrorState({ error, retry }) { return <div role="alert" className="notice">{error} {retry && <button className="outline small" onClick={retry}>Retry</button>}</div>; }
+export function FeedStatus({ data }) { if (!data)
