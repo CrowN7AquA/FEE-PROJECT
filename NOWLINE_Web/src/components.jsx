@@ -8,3 +8,7 @@ export function Protected() { const { user, ready } = useApp(); const loc = useL
 export function Loading({ text = 'Fetching latest available stories…' }) { return <div className="status"><span className="spinner"/>{text}</div>; }
 export function ErrorState({ error, retry }) { return <div role="alert" className="notice">{error} {retry && <button className="outline small" onClick={retry}>Retry</button>}</div>; }
 export function FeedStatus({ data }) { if (!data)
+    return null; return <div className="feedstatus"><span className={'dot ' + (data.origin === 'cache' ? 'amber' : '')}/>{data.origin === 'cache' ? 'Cached articles — not necessarily current' : data.origin === 'recent' ? 'Recently fetched API results' : 'Retrieved from NewsAPI'}{data.updatedAt && ' · ' + date(data.updatedAt)}{data.delayed && ' · Publication may be delayed'}</div>; }
+export function ArticleCard({ article: a, coverage = false }) { const { user, saved, toggle, notify, log } = useApp(); const nav = useNavigate(), loc = useLocation(); const [busy, setBusy] = useState(false); const bookmark = saved.bookmarks.some(x => x.article_id === a.article_id), favorite = saved.favorites.some(x => x.article_id === a.article_id); async function save(kind, current) { if (!user) {
+    nav('/login', { state: { from: loc.pathname + loc.search } });
+    return;
