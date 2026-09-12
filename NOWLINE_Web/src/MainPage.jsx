@@ -241,3 +241,150 @@ function MainPage({ user }) {
                 key={i}
                 className={`letter-block ${isOtherHovered ? "collapsed" : ""} ${isThisHovered ? "expanded" : ""}`}
                 onMouseEnter={() => handleLetterEnter(i)}
+                style={{
+                  transform: style.transform,
+                  opacity: style.opacity
+                }}
+              >
+                <span className="letter-char">
+                  {l.char}
+                </span>
+
+                <span className="letter-rest">
+                  {l.rest}
+                </span>
+              </span>
+            );
+          })}
+
+        </h1>
+
+        {isHovering && (
+          <p key={hoveredIdx} className="letter-desc">
+            {LETTERS[hoveredIdx].desc}
+          </p>
+        )}
+
+        <p
+          style={{
+            position: "absolute",
+            top: "70vh",
+            maxWidth: "600px",
+            textAlign: "center",
+            fontSize: "1.05rem",
+            lineHeight: "1.8",
+            color: "rgba(255,255,255,0.5)",
+            opacity:
+              introDone && !isLocked && !isHovering
+                ? 1
+                : 0,
+            transform: `translateY(${introDone ? 0 : 20}px) translateY(-${scrollY * 0.4}px)`,
+            transition:
+              "opacity 0.6s ease, transform 1s cubic-bezier(0.19,1,0.22,1)",
+            pointerEvents: "none",
+            zIndex: 5
+          }}
+        >
+          A cinematic current-affairs platform for understanding
+          climate change, protests, education controversies,
+          historical events, geography, ecology and world conflicts.
+        </p>
+
+        <div
+          style={{
+            position: "absolute",
+            bottom: "40px",
+            opacity:
+              introDone && !isLocked && !isHovering
+                ? 1
+                : 0,
+            transition: "opacity 0.6s ease",
+            pointerEvents: "none"
+          }}
+        >
+          <span
+            style={{
+              fontSize: "10px",
+              letterSpacing: "3px",
+              color: "rgba(255,255,255,0.4)"
+            }}
+          >
+            SCROLL TO EXPLORE
+          </span>
+        </div>
+
+      </section>
+
+      <div
+        className="mp-ticker"
+        aria-label="Latest retrieved news"
+      >
+
+        <div className="mp-ticker-track">
+
+          {(
+            tickerItems.length
+              ? [...tickerItems, ...tickerItems]
+              : [
+                  feed.loading
+                    ? "Retrieving latest news…"
+                    : "News feed unavailable — retry below"
+                ]
+          ).map((item, i) => (
+            <span key={i} className="mp-ticker-item">
+              {item}
+            </span>
+          ))}
+
+        </div>
+
+      </div>
+
+      <section
+        className="mp-section nw-tools"
+        id="latest"
+      >
+
+        <div className="sectionhead">
+
+          <div>
+            <div className="eyebrow">
+              THE NOWLINE BRIEFING
+            </div>
+
+            <h2>Latest stories. Real sources.</h2>
+
+            <p>
+              NewsAPI headlines with original publisher links
+              and timestamps.
+            </p>
+          </div>
+
+          <Link className="outline" to="/news">
+            Search & explore all news →
+          </Link>
+
+        </div>
+
+        <div className="homequick">
+
+          <Link to="/live" className="outline">
+            ● Crisis desk & disaster map
+          </Link>
+
+          <Link
+            to="/account/saved?tab=bookmarks"
+            className="outline"
+          >
+            Bookmarks ({saved.bookmarks.length})
+          </Link>
+
+          <Link
+            to="/account/saved?tab=favorites"
+            className="outline"
+          >
+            Favourites ({saved.favorites.length})
+          </Link>
+
+          <Link
+            to="/account/donations"
