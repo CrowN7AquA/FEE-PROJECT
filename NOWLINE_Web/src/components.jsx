@@ -12,3 +12,6 @@ export function FeedStatus({ data }) { if (!data)
 export function ArticleCard({ article: a, coverage = false }) { const { user, saved, toggle, notify, log } = useApp(); const nav = useNavigate(), loc = useLocation(); const [busy, setBusy] = useState(false); const bookmark = saved.bookmarks.some(x => x.article_id === a.article_id), favorite = saved.favorites.some(x => x.article_id === a.article_id); async function save(kind, current) { if (!user) {
     nav('/login', { state: { from: loc.pathname + loc.search } });
     return;
+} setBusy(true); try {
+    await toggle(kind, a.article_id, current);
+    if (coverage)
