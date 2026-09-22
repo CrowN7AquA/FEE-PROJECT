@@ -15,3 +15,6 @@ export function ArticleCard({ article: a, coverage = false }) { const { user, sa
 } setBusy(true); try {
     await toggle(kind, a.article_id, current);
     if (coverage)
+        await log(kind === 'bookmarks' ? 'bookmark' : 'favorite', a.article_id, current ? 'remove' : 'add');
+}
+catch (e) {

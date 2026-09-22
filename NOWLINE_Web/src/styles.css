@@ -416,3 +416,101 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
     cursor: pointer;
     transition: color 0.2s;
 }
+.cant-signin-link:hover {
+    color: #b8040f;
+    text-decoration: underline;
+}
+
+.forgot-link {
+    border: 0;
+    background: none;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #e32639;
+    text-transform: uppercase;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.forgot-link:hover {
+    color: #b8040f;
+    text-decoration: underline;
+}
+
+.message {
+    min-height: 20px;
+    margin-top: 10px;
+    text-align: center;
+    font-size: 9.5px;
+    letter-spacing: 0.5px;
+    color: #d11;
+    line-height: 1.5;
+}
+
+/* ---------- Stories ---------- */
+.stories { padding: 30px 0 70px; }
+.section-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+}
+.section-top > div > span {
+    color: #ff4352;
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 900;
+}
+.section-top h2 {
+    margin-top: 6px;
+    font-size: 30px;
+    letter-spacing: -0.5px;
+    color: white;
+}
+.section-top small {
+    color: rgba(255,255,255,.45);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.story-grid, .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+.topic-grid { margin-top: 40px; }
+
+.story-card, .topic-card {
+    min-height: 240px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.12);
+    background: #111;
+    border-radius: 8px;
+}
+.topic-card { height: 350px; }
+
+.story-image, .topic-overlay, .story-overlay { position: absolute; inset: 0; }
+.story-image { background-size: cover; background-position: center; transition: transform .5s; }
+.story-card:hover .story-image { transform: scale(1.07); }
+.story-overlay, .topic-overlay { background: linear-gradient(transparent, rgba(0,0,0,.92)); }
+.story-content { position: absolute; bottom: 17px; left: 18px; right: 18px; }
+.story-tag {
+    color: #ff4553;
+    border-left: 2px solid #e32639;
+    padding-left: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.story-content h3 {
+    margin-top: 8px;
+    font-size: 19px;
+    line-height: 1.2;
+    letter-spacing: -.3px;
+    color: white;
+}
+.story-content p {
+    margin-top: 6px;
+    color: rgba(255,255,255,.65);
