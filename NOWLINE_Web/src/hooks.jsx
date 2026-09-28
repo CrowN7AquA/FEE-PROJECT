@@ -12,3 +12,8 @@ else
     return; try {
     await api('/coverage/actions', { method: 'POST', body: { action, articleId, value } });
 }
+catch (e) {
+    notify('Activity could not be saved: ' + e.message);
+} }, [user, notify]); const updateProfile=useCallback(async name=>{const d=await api('/auth/profile',{method:'PUT',body:{name}});setUser(d.user);},[]); const value = useMemo(() => ({ user, ready, authError, saved, toast, notify, signIn, logout, toggle, log, updateProfile }), [user, ready, authError, saved, toast, notify, signIn, logout, toggle, log,updateProfile]); return <Context.Provider value={value}>{children}</Context.Provider>; }
+export const useApp = () => useContext(Context);
+export function useRemote(path, initial = null) { const [data, setData] = useState(initial), [loading, setLoading] = useState(true), [error, setError] = useState(''), [version, setVersion] = useState(0); const retry = useCallback(() => setVersion(v => v + 1), []); useEffect(() => { const controller = new AbortController(); setLoading(true); setError(''); setData(null); api(path, { signal: controller.signal }).then(d => { if (!controller.signal.aborted)
