@@ -388,3 +388,155 @@ function MainPage({ user }) {
 
           <Link
             to="/account/donations"
+            className="outline"
+          >
+            Donation history
+          </Link>
+
+          <button
+            className="outline"
+            onClick={feed.retry}
+          >
+            Refresh feed
+          </button>
+
+        </div>
+
+        <FeedStatus data={feed.data} />
+
+        {feed.loading ? (
+          <Loading />
+        ) : feed.error ? (
+          <ErrorState {...feed} />
+        ) : (
+          <ArticleGrid
+            articles={feed.data?.articles?.slice(0, 6)}
+          />
+        )}
+
+      </section>
+
+      <ScrollSnapSection />
+
+      <section
+        className="mp-section nw-tools"
+        id="donate"
+      >
+
+        <div className="sectionhead">
+
+          <div>
+
+            <div className="eyebrow">
+              RELIEF & DONATION DESK
+            </div>
+
+            <h2>Turn awareness into action.</h2>
+
+            <p>
+              Support responsible relief.
+              Test payments are not real donations.
+            </p>
+
+          </div>
+
+        </div>
+
+        <div className="reliefgrid">
+
+          <div className="panel">
+
+            <h3>Transparent contribution records</h3>
+
+            <p>
+              Totals include only server-verified captured
+              payments, separated by test and live mode.
+            </p>
+
+            {totals.loading ? (
+
+              <Loading text="Reading totals…" />
+
+            ) : totals.error ? (
+
+              <ErrorState {...totals} />
+
+            ) : (
+
+              <div className="metricgrid two">
+
+                <div className="metric">
+
+                  <small>Test payments</small>
+
+                  <strong>
+                    {money(
+                      totals.data?.find(
+                        x => x.mode === 'test'
+                      )?.total || 0
+                    )}
+                  </strong>
+
+                  <small>Simulated funds</small>
+
+                </div>
+
+                <div className="metric">
+
+                  <small>Live payments</small>
+
+                  <strong>
+                    {money(
+                      totals.data?.find(
+                        x => x.mode === 'live'
+                      )?.total || 0
+                    )}
+                  </strong>
+
+                  <small>Not evidence of aid delivery</small>
+
+                </div>
+
+              </div>
+
+            )}
+
+            <p>
+              {pay.data?.partner
+                ? 'Configured partner: ' + pay.data.partner
+                : 'No relief partner configured. Coursework demonstration.'}
+            </p>
+
+            <Link className="outline" to="/donate">
+              Open relief desk
+            </Link>
+
+          </div>
+
+          <div className="qrpanel">
+
+            <strong>Support the relief desk</strong>
+
+            <small>
+              Open our Cashfree sandbox checkout from the
+              donation page. Test payments do not deduct
+              real money.
+            </small>
+
+            <Link className="btn" to="/donate">
+              Donate Now →
+            </Link>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <SiteFooter />
+
+    </div>
+  );
+}
+
+export default MainPage;

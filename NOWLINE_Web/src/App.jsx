@@ -133,3 +133,159 @@ function LandingPage({ user }) {
     const [topicsOpen, setTopicsOpen] = useState(false);
     const isLogin = mode === "login";
 
+    const [scrollY, setScrollY] = useState(0);
+    useEffect(() => {
+        const onScroll = () => setScrollY(window.scrollY);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+    useEffect(() => {
+        if (!loginPrompt) return;
+        const t = setTimeout(() => setLoginPrompt(""), 2500);
+        return () => clearTimeout(t);
+    }, [loginPrompt]);
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (!event.target.closest(".topics")) setTopicsOpen(false);
+        }
+        document.addEventListener("click", handleClickOutside);
+        return () => document.removeEventListener("click", handleClickOutside);
+    }, []);
+
+    function handleStoryClick(topicId) {
+        if (topicId === "donate") { navigate("/donate"); return; }
+        if (user) {
+            navigate(topicId === "live" || topicId === "rescue" ? "/live" : "/home");
+        } else {
+            setLoginPrompt("Sign in to read the full story →");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(() => {
+                const emailInput = document.querySelector('.auth-card input[type="email"]');
+                if (emailInput) emailInput.focus();
+            }, 500);
+        }
+    }
+
+    function handleProtectedNav(e, path, promptText) {
+        if (user) return;
+        e.preventDefault();
+        setLoginPrompt(promptText);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => {
+            const emailInput = document.querySelector('.auth-card input[type="email"]');
+            if (emailInput) emailInput.focus();
+        }, 500);
+    }
+
+    async function handleSubmit(e) {
+        e.preventDefault(); setMessage("");
+        if (!isLogin && password !== confirmPassword) { setMessage("Passwords do not match."); return; }
+        setLoading(true);
+        try {
+            await signIn(isLogin ? "login" : "register", {name,email,password,remember});
+            const from=location.state?.from;
+            navigate(typeof from==="string" && from.startsWith("/") && !from.startsWith("//") ? from : "/home", {replace:true});
+        } catch(error) { setMessage(error.message); }
+        finally {setLoading(false);}
+    }
+    function handleProviderLogin(){setMessage("Google and Apple sign-in are unavailable in this MySQL edition. Use email and password.");}
+    function forgotPassword(){setMessage("Email password reset is not configured. Contact Support for account assistance.");}
+    function handleCantSignIn(){setMessage("Check your email and password, or contact Support.");}
+
+    const heroOpacity = Math.max(0, 1 - scrollY / 500);
+    const heroTranslate = Math.min(scrollY * 0.15, 60);
+
+    return (
+        <div className="landing nw-login">
+            <div className="background"></div>
+            <div className="background-overlay"></div>
+            <div className="red-glow"></div>
+
+            <header className="navbar">
+                <Link to={user ? "/home" : "/"} className="logo">
+                    <span className="logo-box">N</span> NOWLINE
+                </Link>
+                <nav>
+                    {user && (
+                        <div className="topics" onMouseEnter={() => setTopicsOpen(true)} onMouseLeave={() => setTopicsOpen(false)}>
+                            <button className="topics-btn">TOPICS <span className="caret">▾</span></button>
+                            {topicsOpen && (
+                                <div className="topics-menu">
+                                    {DROPDOWN_TOPICS.map(t => (
+                                        <a key={t} href={`/home#${t.toLowerCase()}`}>{t}</a>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    <Link
+                        to="/home"
+                        className={currentPath === "/home" ? "nav-active" : ""}
+                        onClick={(e) => handleProtectedNav(e, "/home", "Sign in to read stories →")}
+                    >STORIES</Link>
+                    <Link
+                        to="/about"
+                        className={currentPath === "/about" ? "nav-active" : ""}
+                    >ABOUT</Link>
+                    <Link
+                        to="/live"
+                        className={`live ${currentPath === "/live" ? "nav-active" : ""}`}
+                        onClick={(e) => handleProtectedNav(e, "/live", "Sign in to watch live →")}
+                    ><span></span> LIVE</Link>
+                    <DonateNav/>
+                </nav>
+                {user && <ProfileMenu user={user}/>}
+            </header>
+
+            <section className="hero">
+                <div
+                    className="hero-content"
+                    style={{
+                        opacity: heroOpacity,
+                        transform: `translateY(-${heroTranslate}px)`,
+                        transition: "opacity 0.15s linear, transform 0.15s linear"
+                    }}
+                >
+                    <div className="eyebrow">
+                        <span></span> CURRENT AFFAIRS · SLOW NEWS · REAL CONTEXT
+                    </div>
+                    <h1>
+                        KNOW WHAT <br />
+                        <span>HAPPENED.</span> <br />
+                        UNDERSTAND WHY.
+                    </h1>
+                    <ul className="hero-bullets">
+                        <li><strong>Wars · Quakes · Floods</strong> — published reporting and source links</li>
+                        <li>Climate alerts, data leaks & disaster intelligence from published sources</li>
+                        <li>Direct routes to <strong>verified donation drives</strong> and relief orgs</li>
+                        <li><strong>Slow news. Real context. Zero noise.</strong></li>
+                    </ul>
+                </div>
+
+                <div className="auth-area">
+                    <div className="auth-glow"></div>
+                    <div className="auth-card">
+                        <div className="top-red"></div>
+                        <div className="auth-header">
+                            <small>SECURE ACCESS</small>
+                            <h2>{isLogin ? "Welcome back" : "Create Account"}</h2>
+                            <div className="tabs">
+                                <button className={isLogin ? "active" : ""} onClick={() => setMode("login")}>Sign in</button>
+                                <button className={!isLogin ? "active" : ""} onClick={() => setMode("register")}>Create account</button>
+                            </div>
+                        </div>
+
+                        <form onSubmit={handleSubmit}>
+                            {!isLogin && (
+                                <div className="input-group">
+                                    <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder=" " required />
+                                    <label>Full Name</label>
+                                </div>
+                            )}
+
+                            <div className="input-group">
+                                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder=" " required />
+                                <label>Email address</label>
+                            </div>
