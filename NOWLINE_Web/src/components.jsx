@@ -18,3 +18,8 @@ export function ArticleCard({ article: a, coverage = false }) { const { user, sa
         await log(kind === 'bookmarks' ? 'bookmark' : 'favorite', a.article_id, current ? 'remove' : 'add');
 }
 catch (e) {
+    notify(e.message);
+}
+finally {
+    setBusy(false);
+} } return <article className="article"><Link to={'/news/' + a.article_id} state={{ coverage }} onClick={() => coverage && log('open_article', a.article_id)} className="articlepic">{a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={e => { if (!e.currentTarget.src.endsWith('/media/world.webp'))

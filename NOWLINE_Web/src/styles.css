@@ -590,3 +590,79 @@ footer.site-footer {
     color: #fff;
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(229,9,20,.3);
+}
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,.55);
+}
+.footer-logo .logo-box {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    border-color: rgba(255,255,255,.25);
+}
+.footer-copy {
+    max-width: 680px;
+    font-size: 10.5px;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+    color: rgba(255,255,255,.4);
+    font-weight: 400;
+}
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 6px;
+}
+.footer-links a {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+    color: rgba(255,255,255,.65);
+    padding: 8px 4px;
+    transition: color 0.2s;
+    text-transform: uppercase;
+}
+.footer-links a:hover { color: #fff; }
+
+/* ---------- LEGAL PAGE ---------- */
+.legal-page {
+    min-height: 100vh;
+    background: #0a0a0c;
+    color: #fff;
+    padding: 80px 6%;
+    font-family: Inter, sans-serif;
+}
+.legal-inner { max-width: 780px; margin: 0 auto; }
+.legal-back {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: #e32639;
+    margin-bottom: 40px;
+    transition: color .2s;
+}
+.legal-back:hover { color: #ff5566; }
+.legal-eyebrow {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 900;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 12px;
+}
+.legal-page h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 10px;
+    color: white;
