@@ -23,3 +23,5 @@ catch (e) {
 finally {
     setBusy(false);
 } } return <article className="article"><Link to={'/news/' + a.article_id} state={{ coverage }} onClick={() => coverage && log('open_article', a.article_id)} className="articlepic">{a.image_url ? <img src={a.image_url} alt="" loading="lazy" onError={e => { if (!e.currentTarget.src.endsWith('/media/world.webp'))
+    e.currentTarget.src = '/media/world.webp';
+else
