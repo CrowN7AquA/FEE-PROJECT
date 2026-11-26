@@ -3,3 +3,5 @@ export async function api(path, options = {}) { const { body, ...rest } = option
 }
 catch {
     throw Error('Backend unavailable. Start the NOWLINE API server.');
+} if (!r.ok)
+    throw Error(data.error || 'Request failed.'); return data; }
