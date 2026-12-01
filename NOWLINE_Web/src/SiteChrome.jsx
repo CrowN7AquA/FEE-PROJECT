@@ -71,3 +71,14 @@ export function SiteFooter() {
             <p className="footer-copy">
                 © 2026 Nowline Media. All rights reserved. Nowline, the Nowline logo,
                 and all associated marks are trademarks of Nowline Media.
+            </p>
+
+            <div className="footer-links">
+                <Link to="/privacy">PRIVACY NOTICE</Link>
+                <Link to="/terms">TERMS OF SERVICE</Link>
+                <Link to="/support">SUPPORT</Link>
+                <Link to="/cookies">COOKIE PREFERENCES</Link>
+            </div>
+        </footer>
+    );
+}
