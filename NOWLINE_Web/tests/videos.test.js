@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {relatedVideos,parseVideos,videoSearch} from '../server/videos.js';
+import {uniqueCoverage} from '../server/core.js';
+const article={article_id:77,title:'Flood warning & rescue updates',source:'Example News'};
+test('no video key: actual headline URL, no fabricated videos',async()=>{const r=await relatedVideos(article,'');assert.equal(r.mode,'search');assert.match(decodeURIComponent(r.searchUrl),/Flood warning & rescue updates/);assert.deepEqual(r.videos,[]);});
+test('video parser rejects unsafe IDs and duplicates',()=>{const item={id:{videoId:'abcdefghijk'},snippet:{title:'Report',channelTitle:'Publisher'}};const r=parseVideos({items:[item,item,{...item,id:{videoId:'bad/evil'}}]});assert.equal(r.length,1);assert.equal(r[0].url,'https://www.youtube.com/watch?v=abcdefghijk');});
+test('related videos from API mock use headline and video filter',async()=>{const r=await relatedVideos(article,'test-key',async url=>{const u=new URL(url);assert.equal(u.searchParams.get('type'),'video');assert.match(u.searchParams.get('q'),/Flood warning/);return {ok:true,json:async()=>({items:[{id:{videoId:'abcdefghijk'},snippet:{title:'Report'}}]})};});assert.equal(r.mode,'api');assert.equal(r.videos.length,1);});
+test('failed video API offers a real search link',async()=>{const r=await relatedVideos({...article,article_id:78},'test-key',async()=>({ok:false}));assert.equal(r.mode,'search');assert.deepEqual(r.videos,[]);});
+test('coverage collapses duplicate headline, keeps different event',()=>{const a={article_id:1,url:'https://a.example',title:'Flood warning as river levels rise in Delhi'};const b={article_id:2,url:'https://b.example',title:'Flood warning as river levels rise in Delhi!'};const c={article_id:3,url:'https://c.example',title:'Cyclone strikes coast in another region'};assert.deepEqual(uniqueCoverage([a,b,c]).map(a=>a.article_id),[1,3]);});

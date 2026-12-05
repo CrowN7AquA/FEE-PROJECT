@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseEarthquakes,parseNatural} from '../server/hazards.js';
+test('USGS coordinates are longitude/latitude and source is retained',()=>{const result=parseEarthquakes({features:[{id:'one',geometry:{coordinates:[77,31,9]},properties:{title:'M 4.0 - sample',mag:4,time:Date.UTC(2025,0,1),url:'https://earthquake.usgs.gov/eventpage/one'}}]});assert.equal(result.length,1);assert.equal(result[0].lon,77);assert.equal(result[0].lat,31);assert.equal(result[0].source,'USGS');});
+test('invalid coordinates are not invented',()=>{assert.deepEqual(parseEarthquakes({features:[{geometry:{coordinates:[999,0]},properties:{time:1}}]}),[]);assert.deepEqual(parseNatural({events:[{geometry:[{type:'Polygon',coordinates:[[0,0]],date:'2025-01-01'}]}]}),[]);});
+test('NASA uses most recent valid point and source URL',()=>{const events=parseNatural({events:[{id:'test',title:'Sample storm',categories:[{title:'Severe Storms'}],sources:[{url:'https://example.org/storm'}],geometry:[{type:'Point',coordinates:[-45,10],date:'2025-01-01'},{type:'Point',coordinates:[-46,11],date:'2025-01-02'}]}]});assert.equal(events[0].lon,-46);assert.equal(events[0].lat,11);assert.equal(events[0].url,'https://example.org/storm');});
+test('missing feed arrays return empty event lists',()=>{assert.deepEqual(parseNatural({}),[]);assert.deepEqual(parseEarthquakes(null),[]);});
