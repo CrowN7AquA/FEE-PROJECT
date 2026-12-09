@@ -17,3 +17,7 @@ catch (e) {
 } }, [user, notify]); const updateProfile=useCallback(async name=>{const d=await api('/auth/profile',{method:'PUT',body:{name}});setUser(d.user);},[]); const value = useMemo(() => ({ user, ready, authError, saved, toast, notify, signIn, logout, toggle, log, updateProfile }), [user, ready, authError, saved, toast, notify, signIn, logout, toggle, log,updateProfile]); return <Context.Provider value={value}>{children}</Context.Provider>; }
 export const useApp = () => useContext(Context);
 export function useRemote(path, initial = null) { const [data, setData] = useState(initial), [loading, setLoading] = useState(true), [error, setError] = useState(''), [version, setVersion] = useState(0); const retry = useCallback(() => setVersion(v => v + 1), []); useEffect(() => { const controller = new AbortController(); setLoading(true); setError(''); setData(null); api(path, { signal: controller.signal }).then(d => { if (!controller.signal.aborted)
+    setData(d); }).catch(e => { if (!controller.signal.aborted)
+    setError(e.message); }).finally(() => { if (!controller.signal.aborted)
+    setLoading(false); }); return () => controller.abort(); }, [path, version]); return { data, loading, error, retry }; }
+export function useDebounce(value, ms = 400) { const [result, setResult] = useState(value); useEffect(() => { const t = setTimeout(() => setResult(value), ms); return () => clearTimeout(t); }, [value, ms]); return result; }
