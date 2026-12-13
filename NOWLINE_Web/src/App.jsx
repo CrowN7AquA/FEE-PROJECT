@@ -289,3 +289,100 @@ function LandingPage({ user }) {
                                 <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder=" " required />
                                 <label>Email address</label>
                             </div>
+
+                            <div className="input-group">
+                                <input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder=" " minLength={isLogin ? 1 : 8} required />
+                                <label>Password</label>
+                                <button type="button" className="show-btn" onClick={() => setShowPassword(!showPassword)}>
+                                    {showPassword ? "HIDE" : "SHOW"}
+                                </button>
+                            </div>
+
+                            {!isLogin && (
+                                <div className="input-group">
+                                    <input type={showPassword ? "text" : "password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder=" " minLength="8" required />
+                                    <label>Confirm Password</label>
+                                </div>
+                            )}
+
+                            <div className="options">
+                                <label>
+                                    <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
+                                    Remember me
+                                </label>
+                            </div>
+
+                            <div className="providers">
+                                <button type="button" className="google" aria-label="Google sign-in unavailable in MySQL edition" title="Not configured in MySQL edition" onClick={() => handleProviderLogin("google")}>
+                                    <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.17 21.32 7.23 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.18C.43 8.13 0 9.87 0 12s.43 3.87 1.18 5.39l4.09-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.17 2.68 1.18 6.61l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                                    Google
+                                </button>
+                                <button type="button" className="apple" aria-label="Apple sign-in unavailable in MySQL edition" title="Not configured in MySQL edition" onClick={() => handleProviderLogin("apple")}>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83-.87 1.29-1.78 2.55-3.16 2.58zM15.97 5.35c-.61.69-1.6 1.24-2.51 1.17-.12-.95.34-1.94.87-2.55.61-.69 1.63-1.21 2.45-1.25.11.99-.27 1.94-.81 2.63z"/></svg>
+                                    Apple ID
+                                </button>
+                            </div>
+
+                            <div className="submit-wrapper">
+                                <button type="submit" className={loading ? "submit loading" : "submit"} disabled={loading}>
+                                    →
+                                </button>
+                            </div>
+                        </form>
+
+                        <div className="bottom-auth">
+                            <button type="button" onClick={handleCantSignIn} className="cant-signin-link">
+                                Can't sign in?
+                            </button>
+                            <button type="button" onClick={forgotPassword} className="forgot-link">
+                                Forgot password?
+                            </button>
+                        </div>
+                        <p className="message">{message}</p>
+                    </div>
+                </div>
+            </section>
+
+            <section className="stories" id="stories">
+                <div className="section-top pillar-top">
+                    <div>
+                        <span>FROM AWARENESS TO ACTION</span>
+                        <h2>EVERY HAND MATTERS, EVERY LIFE COUNTS !!!</h2>
+                    </div>
+                    <small>TRUTH · RESCUE · RELIEF</small>
+                </div>
+                <br></br>
+                <div className="story-grid">
+                    {topics.map(topic => (
+                        <div
+                            className="story-card"
+                            key={topic.id}
+                            onClick={() => handleStoryClick(topic.id)}
+                            style={{ cursor: "pointer" }}
+                        >
+                            <div className="story-image" style={{ backgroundImage: `url(${topic.image})` }}></div>
+                            <div className="story-overlay"></div>
+                            <div className="story-content">
+                                <span className="story-tag">{topic.name}</span>
+                                <h3>{topic.title}</h3>
+                                <p>{topic.text}</p>
+                                <span className="read-prompt">
+                                    {user ? "Read briefing →" : "Sign in to read →"}
+                                </span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {loginPrompt && (
+                <div className="login-toast">
+                    {loginPrompt}
+                </div>
+            )}
+
+            <SiteFooter />
+        </div>
+    );
+}
+

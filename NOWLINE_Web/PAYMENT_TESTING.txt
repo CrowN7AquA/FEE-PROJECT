@@ -1,0 +1,178 @@
+
+==================================================
+        NOWLINE - CASHFREE PAYMENT TESTING
+==================================================
+
+ENVIRONMENT: SANDBOX / TEST MODE
+No real money is deducted.
+
+==================================================
+1. CUSTOMER DETAILS (DEMO)
+==================================================
+
+Name: Test User
+Email: demo@example.com
+Mobile: 9999999999
+
+==================================================
+2. DEBIT / CREDIT CARD
+==================================================
+
+Visa Debit:         4706131211212123
+Visa Credit:        4576238912771450
+
+Mastercard Debit:   5409162669381034
+Mastercard Credit:  5105105105105100
+
+RuPay Debit:        6074825972083818
+RuPay Credit:       6528591234543575
+
+COMMON CARD DETAILS:
+
+Cardholder Name: Test
+Expiry Date:     03/28
+CVV:             123
+OTP:             111000
+
+Simulation Status: SUCCESS
+
+For failed payment testing:
+Select FAILURE if offered by the simulator.
+
+==================================================
+3. UPI PAYMENT
+==================================================
+
+Successful Payment:
+testsuccess@gocash
+
+Failed Payment:
+testfailure@gocash
+
+Invalid UPI ID:
+testinvalid@gocash
+
+Cancelled Payment:
+testdeclineuser@gocash
+
+Insufficient Balance:
+testinsufficientfunds@gocash
+
+Incorrect PIN:
+testinvalidpin@gocash
+
+Expired Payment:
+testexpired@gocash
+
+==================================================
+4. UPI QR CODE
+==================================================
+
+Select UPI QR in Cashfree checkout.
+
+Use the supported sandbox simulator if available.
+
+Do not pay using a real UPI account.
+
+If QR simulation is unavailable, demonstrate
+UPI ID payment using testsuccess@gocash instead.
+
+==================================================
+5. NET BANKING
+==================================================
+
+Bank Name: TEST Bank
+Payment Code: 3333
+Bank API Code: TESTR
+
+Complete the payment on the test bank page.
+
+==================================================
+6. WALLET
+==================================================
+
+Select the generic test wallet.
+
+Complete the sandbox simulation.
+
+Individual real wallet providers are not
+supported in the sandbox.
+
+==================================================
+7. CREDIT CARD EMI
+==================================================
+
+Axis Bank:  4111464776554152
+ICICI Bank: 4748466123467526
+HDFC Bank:  5241810000000000
+
+Expiry: 03/28
+CVV: 123
+
+Select an available EMI tenure.
+
+==================================================
+8. DEBIT CARD EMI
+==================================================
+
+Bank: HDFC Bank
+Card Number: 4386241223215159
+
+==================================================
+9. PAY LATER
+==================================================
+
+Mobile Number: 9999999999
+OTP: 111000
+
+==================================================
+10. CARDLESS EMI
+==================================================
+
+Provider: ZestMoney
+Mobile Number: 8714268343
+PAN Input (if requested): 1234
+OTP: 777777
+
+Minimum transaction amount: Rs. 1000
+
+==================================================
+11. PAYMENT VERIFICATION
+==================================================
+
+1. Open Donation History.
+2. Check the transaction status.
+3. Verify the amount and payment mode.
+4. Open MySQL Workbench.
+
+USE nowline_web;
+
+SELECT * FROM donations;
+
+Successful test payment:
+status = paid
+mode = test
+
+==================================================
+12. VIVA EXPLANATION
+==================================================
+
+Cashfree is a third-party payment gateway.
+
+Our project uses Cashfree Sandbox to demonstrate
+payment functionality without real transactions.
+
+Node.js creates the payment order and verifies
+the payment status through Cashfree APIs.
+
+React displays the checkout and payment result.
+
+MySQL stores the donation records.
+
+==================================================
+OFFICIAL DOCUMENTATION
+==================================================
+
+https://www.cashfree.com/docs/api-reference/payments/data-to-test-integration
+
+==================================================

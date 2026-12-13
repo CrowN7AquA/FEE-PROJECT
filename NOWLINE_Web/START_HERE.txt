@@ -1,0 +1,14 @@
+NOWLINE - Complete project with Cashfree sandbox checkout
+
+1. Stop the old development server (Ctrl+C). Extract this ZIP into a new folder, preferably outside OneDrive. Open the NOWLINE_Web folder in VS Code.
+2. In PowerShell, run npm install.
+3. Run Copy-Item .env.example .env (only if .env does not already exist).
+4. Existing Windows NOWLINE_DB_PASSWORD and NEWS_API_KEY variables are reused. Existing nowline_web MySQL database and all eight tables are unchanged. Only run sql/nowline_web.sql for a fresh database.
+5. Run npm run dev; open http://localhost:5173.
+6. For payment testing, edit .env with CASHFREE_APP_ID and CASHFREE_SECRET_KEY from your sandbox dashboard. Restart the server after edits. No real money is collected. UPI QR is available only if offered inside hosted checkout. Never publish keys.
+
+Bookmark verification in MySQL:
+USE nowline_web;
+SELECT u.name, a.title, b.created_at FROM bookmarks b JOIN users u ON b.user_id=u.user_id JOIN articles a ON b.article_id=a.article_id;
+
+See TESTING.md for current verification and limitations.
