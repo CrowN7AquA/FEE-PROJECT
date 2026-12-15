@@ -5,15 +5,16 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rows } from './db.js';
-import { hashPassword, checkPassword, hashToken, topics, coverageTopics, actions, safeUrl, uniqueCoverage } from './core.js';
+import { hashToken, topics, coverageTopics, actions, safeUrl, uniqueCoverage } from './core.js';
 import { newsFeed } from './news.js';
 import { hazardsFeed } from './hazards.js';
 import { relatedVideos } from './videos.js';
 import { paymentConfig, createDonation, checkDonation } from './payments.js';
+import { installAuthExtras, registerPassword, findPasswordUser } from './auth-extras.js';
 const app = express(), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
-app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); if (!['GET', 'HEAD'].includes(req.method)) {
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); if (!['GET', 'HEAD'].includes(req.method) && !(req.method === 'POST' && req.path === '/auth/oauth/apple/callback')) {
     const origin = req.get('origin');
     const allowed = [`http://${req.get('host')}`, `https://${req.get('host')}`, 'http://localhost:5173', 'http://127.0.0.1:5173', process.env.PUBLIC_SITE_URL].filter(Boolean).map(s => { try {
         return new URL(s).origin;
@@ -30,11 +31,11 @@ const route = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catc
 const fail = (status, message) => Object.assign(Error(message), { status });
 const token = req => (req.headers.cookie || '').split(';').map(s => s.trim()).find(s => s.startsWith('nowline_session='))?.split('=')[1];
 async function currentUser(req) { const t = token(req); if (!t || !/^[a-f0-9]{64}$/.test(t))
-    return null; const [u] = await rows('SELECT u.user_id,u.name,u.email FROM users u JOIN sessions s ON s.user_id=u.user_id WHERE s.token_hash=? AND s.expires_at>NOW()', [hashToken(t)]); return u || null; }
+    return null; const [u] = await rows('SELECT u.user_id,u.name,u.email,COALESCE(a.provider,\'password\') AS provider,a.email_verified_at FROM users u JOIN sessions s ON s.user_id=u.user_id LEFT JOIN auth_accounts a ON a.user_id=u.user_id WHERE s.token_hash=? AND s.expires_at>NOW()', [hashToken(t)]); return u || null; }
 const auth = route(async (req, res, next) => { req.user = await currentUser(req); if (!req.user)
     throw fail(401, 'Please sign in first.'); next(); });
-async function session(req, res, u) { const t = randomBytes(32).toString('hex'); await rows('DELETE FROM sessions WHERE expires_at<=NOW()'); if (token(req))
-    await rows('DELETE FROM sessions WHERE token_hash=?', [hashToken(token(req))]); await rows('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 7 DAY))', [hashToken(t), u.user_id]); res.cookie('nowline_session', t, { httpOnly: true, sameSite: 'lax', secure: process.env.PUBLIC_SITE_URL?.startsWith('https://') || false, ...(req.body.remember === false ? {} : {maxAge: 7 * 86400000}), path: '/' }); res.json({ user: { user_id: u.user_id, name: u.name, email: u.email } }); }
+async function session(req, res, u, options = {}) { const t = randomBytes(32).toString('hex'); await rows('DELETE FROM sessions WHERE expires_at<=NOW()'); if (token(req))
+    await rows('DELETE FROM sessions WHERE token_hash=?', [hashToken(token(req))]); await rows('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 7 DAY))', [hashToken(t), u.user_id]); res.cookie('nowline_session', t, { httpOnly: true, sameSite: 'lax', secure: process.env.PUBLIC_SITE_URL?.startsWith('https://') || false, ...((options.remember ?? req.body?.remember) === false ? {} : {maxAge: 7 * 86400000}), path: '/' }); if(options.redirect) return res.redirect(303,options.redirect); res.json({ user: { user_id: u.user_id, name: u.name, email: u.email, provider:u.provider || 'password', email_verified_at:u.email_verified_at || null } }); }
 const loginLimits = new Map();
 function limit(req, res, next) { const key = req.ip; let state = loginLimits.get(key); if (!state || Date.now() - state.start > 600000) {
     if (loginLimits.size > 10000)
@@ -45,21 +46,17 @@ function limit(req, res, next) { const key = req.ip; let state = loginLimits.get
     return res.status(429).json({ error: 'Too many sign-in attempts. Try later.' }); next(); }
 app.get('/api/health', route(async (req, res) => { await rows('SELECT 1'); res.json({ database: 'connected' }); }));
 app.get('/api/auth/me', route(async (req, res) => res.json({ user: await currentUser(req) })));
-app.post('/api/auth/register', limit, route(async (req, res) => { const name = String(req.body.name || '').trim(), email = String(req.body.email || '').trim().toLowerCase(), password = req.body.password; if (name.length < 2 || name.length > 100 || email.length > 190 || !/^\S+@\S+\.\S+$/.test(email) || typeof password !== 'string' || password.length < 8 || password.length > 128)
-    throw fail(400, 'Enter a name, valid email and password of 8–128 characters.'); try {
-    const r = await rows('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)', [name, email, hashPassword(password)]);
-    await session(req, res, { user_id: r.insertId, name, email });
-}
-catch (e) {
-    if (e.code === 'ER_DUP_ENTRY')
-        throw fail(409, 'Email already registered.');
-    throw e;
-} }));
-app.post('/api/auth/login', limit, route(async (req, res) => { const email = String(req.body.email || '').trim().toLowerCase(), password = req.body.password; if (typeof password !== 'string' || password.length > 128 || email.length > 190)
-    throw fail(401, 'Invalid email or password.'); const [u] = await rows('SELECT * FROM users WHERE email=?', [email]); if (!u || !checkPassword(password, u.password_hash))
-    throw fail(401, 'Invalid email or password.'); await session(req, res, u); }));
-app.post('/api/auth/logout', route(async (req, res) => { if (token(req))
-    await rows('DELETE FROM sessions WHERE token_hash=?', [hashToken(token(req))]); res.clearCookie('nowline_session', { path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.PUBLIC_SITE_URL?.startsWith('https://') || false }); res.json({ ok: true }); }));
+app.post('/api/auth/register', limit, route(async (req,res) => {
+    const name=String(req.body.name||'').trim(),email=String(req.body.email||'').trim().toLowerCase();
+    res.status(201).json(await registerPassword({name,email,password:req.body.password}));
+}));
+app.post('/api/auth/login', limit, route(async (req,res) => {
+    const email=String(req.body.email||'').trim().toLowerCase();
+    await session(req,res,await findPasswordUser(email,req.body.password));
+}));
+function clearSession(res){res.clearCookie('nowline_session',{path:'/',httpOnly:true,sameSite:'lax',secure:process.env.PUBLIC_SITE_URL?.startsWith('https://')||false});}
+app.post('/api/auth/logout',route(async(req,res)=>{if(token(req))await rows('DELETE FROM sessions WHERE token_hash=?',[hashToken(token(req))]);clearSession(res);res.json({ok:true});}));
+installAuthExtras(app,{route,auth,limit,session,token,clearSession});
 app.put('/api/auth/profile',auth,route(async(req,res)=>{const name=String(req.body.name||'').trim();if(name.length<2||name.length>100)throw fail(400,'Enter a name of 2–100 characters.');await rows('UPDATE users SET name=? WHERE user_id=?',[name,req.user.user_id]);res.json({user:{...req.user,name}});}));
 app.get('/api/news', route(async (req, res) => { const topic = String(req.query.topic || 'latest'), q = String(req.query.q || '').trim().slice(0, 100); if (!Object.hasOwn(topics, topic))
     throw fail(400, 'Invalid topic.'); res.json(await newsFeed(topic, q)); }));
@@ -121,12 +118,16 @@ app.post('/api/donations/:id/check', auth, route(async (req, res) => res.json(aw
 app.get('/api/donations/history', auth, route(async (req, res) => res.json(await rows('SELECT d.donation_id,d.amount_paise,d.method,d.mode,d.status,d.created_at,d.paid_at,a.title FROM donations d LEFT JOIN articles a ON a.article_id=d.article_id WHERE d.user_id=? ORDER BY d.donation_id DESC', [req.user.user_id]))));
 app.get('/api/donations/totals', route(async (req, res) => res.json(await rows("SELECT mode,COUNT(*) AS count,COALESCE(SUM(amount_paise),0) AS total FROM donations WHERE status='paid' GROUP BY mode"))));
 app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
-if (existsSync(path.join(root, 'dist', 'index.html'))) {
+if (!process.env.VERCEL && existsSync(path.join(root, 'dist', 'index.html'))) {
     app.use(express.static(path.join(root, 'dist')));
     app.get('*', (req, res) => res.sendFile(path.join(root, 'dist', 'index.html')));
 }
 app.use((e, req, res, next) => { if (res.headersSent)
     return next(e); if (!e.status)
     console.error('Request error:', e.code || e.name); res.status(e.status || 500).json({ error: e.status ? e.message : 'Server/database error. Check MySQL and server terminal.' }); });
-const port = Number(process.env.PORT || 3001);
-app.listen(port, 'localhost', () => console.log('NOWLINE API listening on http://localhost:' + port));
+export default app;
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    const port = Number(process.env.PORT || 3001);
+    app.listen(port, 'localhost', () => console.log('NOWLINE API listening on http://localhost:' + port));
+}

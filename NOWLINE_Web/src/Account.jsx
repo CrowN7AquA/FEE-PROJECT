@@ -13,6 +13,7 @@ import {
 
 import { useApp, useRemote } from './hooks';
 import { api } from './api';
+import { DeleteAccount } from './AuthUI';
 
 import {
     PageHead,
@@ -441,6 +442,7 @@ function Settings() {
         user,
         updateProfile,
         logout,
+        accountDeleted,
         notify
     } = useApp();
 
@@ -495,16 +497,11 @@ function Settings() {
 
                 </label>
 
-                <label>
-
-                    Email
-
-                    <input
-                        value={user.email}
-                        readOnly
-                    />
-
-                </label>
+                <div className="nw-locked-email">
+                    <span>Email address</span>
+                    <div className="nw-locked-email-value"><span>{user.email}</span><span aria-hidden="true">🔒</span></div>
+                    <small>Email address cannot be edited.</small>
+                </div>
 
                 <button
                     className="btn"
@@ -521,9 +518,7 @@ function Settings() {
 
                     try {
 
-                        await logout();
-
-                        nav('/');
+                        if(await logout()) nav('/');
 
                     } catch (e) {
 
@@ -534,7 +529,8 @@ function Settings() {
             >
                 Sign out
             </button>
-
+            {new URLSearchParams(window.location.search).get('authError')&&<p role="alert" className="nw-auth-error">{new URLSearchParams(window.location.search).get('authError')}</p>}
+            <DeleteAccount user={user} onDeleted={()=>{accountDeleted();nav('/login?authNotice=deleted',{replace:true});}}/>
         </div>
 
     );

@@ -14,7 +14,7 @@ button { font-family: inherit; cursor: pointer; }
     position: fixed;
     inset: 0;
     z-index: -4;
-    background: url("/city-skyline.jpg") center top / cover no-repeat;
+    background: none center top / cover no-repeat;
     background-color: #1a0508;
 }
 .background-overlay {
@@ -306,7 +306,8 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
 
 .providers {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     gap: 10px;
     margin-top: 18px;
 }
@@ -322,7 +323,6 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
     gap: 6px;
 }
 .google { background: white; color: #111; }
-.apple { background: #111; color: white; }
 
 /* ---------- Submit Button ---------- */
 .submit-wrapper {
@@ -394,7 +394,7 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- Can't sign in / Forgot password ---------- */
+/* ---------- Forgot password / Resend verification ---------- */
 .bottom-auth {
     display: flex;
     flex-direction: column;
@@ -402,23 +402,6 @@ nav a.nav-active { color: #fff; background: rgba(255,255,255,.12); }
     align-items: center;
     gap: 6px;
     margin-top: 14px;
-}
-
-.cant-signin-link {
-    border: 0;
-    background: none;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 1.2px;
-    color: #e32639;
-    text-transform: uppercase;
-    padding: 0;
-    cursor: pointer;
-    transition: color 0.2s;
-}
-.cant-signin-link:hover {
-    color: #b8040f;
-    text-decoration: underline;
 }
 
 .forgot-link {

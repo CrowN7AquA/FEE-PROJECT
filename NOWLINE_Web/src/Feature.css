@@ -5,7 +5,7 @@
 .nw-tools button{cursor:pointer}
 .nw-tools button:disabled{opacity:.5;cursor:not-allowed}
 .nw-tools button,.nw-tools a,.nw-tools input,.nw-tools select{outline-offset:4px}
-.nw-tools button:focus-visible,.nw-tools a:focus-visible,.nw-tools input:focus-visible,.nw-tools select:focus-visible{outline:2px solid #ffab83}
+.nw-tools button:focus-visible,.nw-tools a:focus-visible,.nw-tools input:focus-visible,.nw-tools select:focus-visible{outline:2px solid #e54855}
 .nw-tools h1,.nw-tools h2,.nw-tools h3,.nw-tools p{margin:0}
 .nw-tools p{line-height:1.65;color:var(--muted)}
 .nw-tools h1,.nw-tools h2,.nw-tools h3{letter-spacing:-.04em}
@@ -243,3 +243,37 @@ select:active {
     box-shadow: none !important;
     border-color: #333 !important;
 }
+/* Authentication polish: replace orange double focus rings with a restrained red indicator. */
+.nw-tools :is(input,select,textarea):focus,.nw-login :is(input,select,textarea):focus{
+    outline:none !important;border-color:#e54855 !important;box-shadow:0 0 0 2px #e5091426 !important;
+}
+.landing :is(button,a,summary):focus-visible,.nw-tools :is(button,a,summary):focus-visible,.nw-auth-dialog :is(button,a):focus-visible{
+    outline:2px solid #e54855 !important;outline-offset:3px;box-shadow:none;
+}
+.nw-tools select:focus-visible,.nw-login select:focus-visible{border-color:#e54855 !important;box-shadow:0 0 0 2px #e5091426 !important;}
+.nw-locked-email{display:grid;gap:8px;font-size:13px;font-weight:650;cursor:default;}
+.nw-locked-email-value{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #33343a;border-radius:5px;background:#1a1b1f;color:#b5b5bc;overflow-wrap:anywhere;user-select:text;cursor:default;}
+.nw-locked-email small{color:#96969e;font-weight:400;}
+.nw-password-checklist{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;color:#b1aeb5;font-size:11px;text-align:left;}
+.nw-password-checklist li{display:flex;align-items:center;gap:6px;line-height:1.35;}
+.nw-password-checklist li.met{color:#80d2a0;}
+.nw-resend-verification{display:block;margin:10px auto 0;background:none;border:0;color:#e5b0b4;text-decoration:underline;font-size:12px;cursor:pointer;}
+.nw-danger-zone{border-top:1px solid #3c262b;padding-top:20px;margin-top:12px;display:grid;gap:12px;}
+.nw-danger-zone h3{color:#ff6873;}
+.nw-danger-zone p{color:#aaa7ad;line-height:1.5;}
+.nw-tools .nw-delete-account{border-color:#a53a45;color:#ff8790;justify-self:start;}
+.nw-auth-dialog{box-sizing:border-box;width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#151418;color:#f5f3f5;border:1px solid #4d292f;border-radius:14px;padding:26px;margin:auto;box-shadow:0 24px 80px #000b;font-family:inherit;}
+.nw-auth-dialog::backdrop{background:#000b;backdrop-filter:blur(4px);}
+.nw-auth-dialog h2{font-size:24px;margin:0 0 12px;}.nw-auth-dialog p{color:#b9b5bd;line-height:1.5;margin:0 0 14px;}
+.nw-auth-dialog .nw-dialog-actions{display:flex;gap:12px;margin-top:18px;}
+.nw-auth-dialog button{flex:1;padding:12px 14px;border:1px solid #55515b;border-radius:6px;color:#fff;background:transparent;cursor:pointer;font:inherit;font-weight:650;}
+.nw-auth-dialog .btn{background:#e50914;border-color:#e50914;}.nw-auth-dialog button:disabled{opacity:.5;cursor:not-allowed;}
+.nw-auth-form{display:grid;gap:12px;}.nw-auth-form label{display:grid;gap:7px;font-size:13px;}.nw-auth-form input{width:100%;padding:12px;background:#101014;border:1px solid #48434a;border-radius:5px;color:#fff;font:inherit;}
+.nw-auth-form input:focus{outline:none;border-color:#e54855;box-shadow:0 0 0 2px #e5091426;}
+.nw-auth-error,.nw-auth-dialog .nw-auth-error{color:#ff8790;}.nw-auth-link{max-width:560px;margin:0 auto;display:grid;gap:14px;}
+@media(max-width:420px){.nw-password-checklist{grid-template-columns:1fr;}.nw-auth-dialog{padding:20px;}.nw-auth-dialog .nw-dialog-actions{flex-wrap:wrap;}}
+
+.nw-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.nw-login .auth-card .nw-password-checklist{margin:12px 0;color:#60606a;}
+.nw-login .auth-card .nw-password-checklist li.met{color:#217346;}
+.nw-login .auth-card .nw-resend-verification{color:#a11623;}

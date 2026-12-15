@@ -18,7 +18,7 @@ export function ProfileMenu({user}) {
         return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
     },[]);
     React.useEffect(()=>{if(menu.current)menu.current.open=false;},[pathname,search]);
-    async function signOutUser(){setBusy(true);try{await logout();navigate('/',{replace:true});}catch(e){notify(e.message);}finally{setBusy(false);}}
+    async function signOutUser(){setBusy(true);try{if(await logout())navigate('/',{replace:true});}catch(e){notify(e.message);}finally{setBusy(false);}}
     return <div className="nw-profile"><details ref={menu} className="nw-profile-menu">
         <summary className="nw-avatar" aria-label={'Open profile menu for '+name} title={name}>{initials}</summary>
         <div className="nw-profile-dropdown" onClick={e=>{if(e.target.closest('a')&&menu.current)menu.current.open=false;}}>

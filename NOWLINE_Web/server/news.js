@@ -99,6 +99,29 @@ function cleanText(value) {
         .trim();
 }
 
+// Additional language filter.
+// Reject headlines and descriptions containing
+// Chinese, Japanese, Korean, Cyrillic, Arabic,
+// Hindi or other non-Latin letters.
+function isEnglishScript(article) {
+    const title = String(article.title || '').trim();
+
+    const description = String(article.description || '')
+        .replace(/<[^>]*>/g, ' ')
+        .trim();
+
+    if (!title || !/[a-zA-Z]/.test(title)) {
+        return false;
+    }
+
+    const text = title + ' ' + description;
+    const letters = text.match(/\p{L}/gu) || [];
+
+    return letters.every(letter =>
+        /\p{Script=Latin}/u.test(letter)
+    );
+}
+
 function matchesCategory(article, topic) {
     const title = cleanText(article.title);
     const source = cleanText(article.source);
@@ -107,6 +130,12 @@ function matchesCategory(article, topic) {
         !title ||
         ['no title', 'removed', 'untitled'].includes(title)
     ) {
+        return false;
+    }
+
+    // Apply language filtering to every category,
+    // including latest, search and cached articles.
+    if (!isEnglishScript(article)) {
         return false;
     }
 

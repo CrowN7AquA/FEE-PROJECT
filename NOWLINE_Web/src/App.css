@@ -18,7 +18,7 @@ button { font-family: inherit; cursor: pointer; }
     position: fixed;
     inset: 0;
     z-index: -4;
-    background: url("/city-skyline.jpg") center top / cover no-repeat;
+    background: none center top / cover no-repeat;
     background-color: #1a0508;
 }
 .background-overlay {
@@ -348,7 +348,7 @@ nav a.nav-active { color: #ffffff; background: rgba(255,255,255,0.12); }
 .options label { display: flex; gap: 7px; align-items: center; color: #777; font-size: 8px; text-transform: uppercase; }
 .options input { accent-color: #e32639; }
 
-.providers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+.providers { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
 .providers button {
     height: 40px;
     border: 1px solid #ddd;
@@ -356,8 +356,7 @@ nav a.nav-active { color: #ffffff; background: rgba(255,255,255,0.12); }
     font-size: 11px; font-weight: 800;
     display: flex; align-items: center; justify-content: center; gap: 6px;
 }
-.google { background: white; color: #111; }
-.apple { background: #111; color: white; }
+.google { background: white; color: #111; width: calc((100% - 10px) / 2); }
 
 .submit-wrapper { display: flex; justify-content: center; align-items: center; margin: 22px 0 14px; width: 100%; min-height: 60px; }
 .submit {
@@ -398,7 +397,7 @@ nav a.nav-active { color: #ffffff; background: rgba(255,255,255,0.12); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .bottom-auth { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; }
-.cant-signin-link, .forgot-link {
+.forgot-link {
     border: 0; background: none;
     font-size: 10px; font-weight: 900; letter-spacing: 1.2px;
     color: #e32639;
@@ -406,7 +405,7 @@ nav a.nav-active { color: #ffffff; background: rgba(255,255,255,0.12); }
     padding: 0; cursor: pointer;
     transition: color 0.2s;
 }
-.cant-signin-link:hover, .forgot-link:hover { color: #b8040f; text-decoration: underline; }
+.forgot-link:hover { color: #b8040f; text-decoration: underline; }
 .message {
     min-height: 20px;
     margin-top: 10px;
